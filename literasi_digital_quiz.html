@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Smart Challenge</title>
+  <!-- FontAwesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: url('https://images.unsplash.com/photo-1581091870622-3d04f4a6e77f') no-repeat center center fixed;
+      background-size: cover;
+      color: #2c3e50;
+    }
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    h1 { color: #2c3e50; }
+    .question { font-size: 20px; margin: 20px 0; font-weight: bold; }
+    .btn {
+      display: block;
+      margin: 10px auto;
+      padding: 12px 15px;
+      width: 90%;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .btn:hover { background: #2980b9; }
+    .feedback { margin: 15px 0; font-weight: bold; }
+    .icon { font-size: 50px; margin: 15px 0; color: #34495e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fa-solid fa-shield-halved"></i> Digital Smart Challenge</h1>
+    <div id="quiz"></div>
+    <div id="feedback" class="feedback"></div>
+    <button id="nextBtn" class="btn" style="display:none;">Soal Berikutnya ➡️</button>
+    <div id="score"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Apa yang dimaksud dengan jejak digital?",
+        icon: "<i class='fa-solid fa-fingerprint icon'></i>",
+        answers: ["Data pribadi yang kita bagikan di internet", "Langkah kaki saat bermain game", "Alamat rumah di Google Maps", "Kode komputer"],
+        correct: 0,
+        explanation: "Jejak digital adalah data/informasi yang kita tinggalkan saat menggunakan internet." 
+      },
+      {
+        question: "Salah satu ciri berita hoaks adalah...",
+        icon: "<i class='fa-solid fa-triangle-exclamation icon'></i>",
+        answers: ["Judul provokatif", "Ada sumber resmi", "Bahasanya netral", "Diterbitkan media terpercaya"],
+        correct: 0,
+        explanation: "Hoaks biasanya punya judul provokatif dan tidak bersumber jelas." 
+      },
+      {
+        question: "Password yang aman sebaiknya...",
+        icon: "<i class='fa-solid fa-lock icon'></i>",
+        answers: ["123456", "Tanggal lahir", "Kombinasi huruf, angka, simbol", "Nama panggilan"],
+        correct: 2,
+        explanation: "Password yang kuat menggunakan kombinasi huruf, angka, dan simbol." 
+      },
+      {
+        question: "Apa yang harus dilakukan sebelum membagikan informasi di media sosial?",
+        icon: "<i class='fa-solid fa-share-from-square icon'></i>",
+        answers: ["Langsung bagikan", "Periksa kebenarannya dulu", "Tambahkan rumor biar menarik", "Hanya lihat tanpa pikir"],
+        correct: 1,
+        explanation: "Selalu cek kebenaran informasi sebelum membagikannya." 
+      },
+      {
+        question: "Contoh etika digital yang baik adalah...",
+        icon: "<i class='fa-solid fa-handshake icon'></i>",
+        answers: ["Menghargai pendapat orang lain", "Menyebarkan kebencian", "Membully teman", "Mengambil karya tanpa izin"],
+        correct: 0,
+        explanation: "Etika digital yang baik berarti menghormati orang lain di dunia maya." 
+      },
+      {
+        question: "Apa yang sebaiknya dihindari untuk menjaga privasi online?",
+        icon: "<i class='fa-solid fa-user-secret icon'></i>",
+        answers: ["Membagikan password", "Menggunakan mode privasi", "Mengatur akun menjadi private", "Menggunakan 2FA"],
+        correct: 0,
+        explanation: "Jangan pernah membagikan password pada orang lain." 
+      },
+      {
+        question: "Jika menerima email mencurigakan, apa yang sebaiknya dilakukan?",
+        icon: "<i class='fa-solid fa-envelope-circle-check icon'></i>",
+        answers: ["Klik semua linknya", "Laporkan sebagai spam", "Balas dengan data pribadi", "Bagikan ke teman"],
+        correct: 1,
+        explanation: "Email mencurigakan sebaiknya dilaporkan sebagai spam atau dihapus." 
+      },
+      {
+        question: "Apa manfaat literasi digital?",
+        icon: "<i class='fa-solid fa-book-open-reader icon'></i>",
+        answers: ["Mudah tertipu hoaks", "Lebih bijak menggunakan teknologi", "Menghabiskan waktu di media sosial", "Meningkatkan cyberbullying"],
+        correct: 1,
+        explanation: "Literasi digital membuat kita lebih bijak dan kritis menggunakan teknologi." 
+      },
+      {
+        question: "Apa yang dimaksud dengan phishing?",
+        icon: "<i class='fa-solid fa-fish icon'></i>",
+        answers: ["Permainan online", "Upaya mencuri data dengan menyamar", "Aplikasi chatting", "Mengedit foto"],
+        correct: 1,
+        explanation: "Phishing adalah upaya mencuri data dengan menyamar sebagai pihak terpercaya." 
+      },
+      {
+        question: "Contoh perilaku positif di dunia maya adalah...",
+        icon: "<i class='fa-solid fa-thumbs-up icon'></i>",
+        answers: ["Memberikan komentar membangun", "Menghina orang lain", "Membocorkan data pribadi", "Mengirim spam"],
+        correct: 0,
+        explanation: "Memberikan komentar membangun adalah contoh etika digital yang baik." 
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function showQuestion() {
+      let q = questions[currentQuestion];
+      let quizDiv = document.getElementById("quiz");
+      let feedback = document.getElementById("feedback");
+      feedback.innerHTML = "";
+      document.getElementById("nextBtn").style.display = "none";
+
+      quizDiv.innerHTML = q.icon + `<div class='question'>${q.question}</div>`;
+      q.answers.forEach((answer, i) => {
+        quizDiv.innerHTML += `<button class='btn' onclick='checkAnswer(${i})'>${answer}</button>`;
+      });
+    }
+
+    function checkAnswer(i) {
+      let q = questions[currentQuestion];
+      let feedback = document.getElementById("feedback");
+      if (i === q.correct) {
+        score++;
+        feedback.style.color = "green";
+        feedback.innerHTML = "✅ Benar! " + q.explanation;
+      } else {
+        feedback.style.color = "red";
+        feedback.innerHTML = "❌ Salah! " + q.explanation;
+      }
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        document.getElementById("quiz").innerHTML = "";
+        document.getElementById("feedback").innerHTML = "";
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("score").innerHTML = `<h2>🎉 Skor Akhir: ${score} dari ${questions.length}</h2>`;
+      }
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>
